@@ -1,0 +1,20 @@
+agents:
+  planner:
+    provider: codex
+    reasoning: high
+    access: read-only
+
+  frontend:
+    provider: codex
+    reasoning: medium
+    access: workspace-write
+
+  backend:
+    provider: codex
+    reasoning: high
+    access: workspace-write
+
+  reviewer:
+    provider: codex
+    reasoning: high
+    access: read-only

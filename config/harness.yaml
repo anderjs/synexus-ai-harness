@@ -1,0 +1,26 @@
+harness:
+  name: snx-harness-ai
+  environment: local
+
+execution:
+  max_concurrency: 3
+  max_retries: 2
+  timeout_minutes: 30
+  isolated_worktrees: true
+
+memory:
+  provider: engram
+  enabled: true
+
+persistence:
+  driver: sqlite
+  path: .harness/executions.db
+
+logging:
+  level: INFO
+  format: json
+
+approval:
+  auto_merge: false
+  auto_deploy: false
+  human_review: true

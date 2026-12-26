@@ -1,0 +1,36 @@
+[project]
+name = "snx-harness-ai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "anderjs", email = "tercero.anderson.gonzalez@cmpc.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "mcp>=2.4.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.5",
+    "rich>=15.0.0",
+    "sqlalchemy>=2.1.10",
+    "structlog>=26.1.0",
+    "typer>=0.29.5",
+]
+
+[project.scripts]
+snx-harness-ai = "snx_harness_ai:main"
+
+[build-system]
+requires = ["uv_build>=0.9.27,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
