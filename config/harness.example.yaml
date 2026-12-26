@@ -1,0 +1,43 @@
+harness:
+  name: snx-harness-ai
+  environment: local
+repository:
+  path: ../../synexus-app
+  expected_branch: feature/v2-no
+  allow_dirty_worktree: true
+execution:
+  provider: codex
+  timeout_seconds: 1800
+  context_limit: 32000
+  max_parallel_writers: 1
+  max_parallel_readers: 3
+  max_retries: 0
+clickup:
+  auth_timeout_seconds: 180
+  session_timeout_seconds: 45
+  request_timeout_seconds: 30
+  enabled: true
+  server_url: https://mcp.clickup.com/mcp
+  workspace_id: null
+  list_ids: []
+  eligible_status: Ready for AI
+  running_status: In Progress
+  review_status: In Review
+  blocked_status: Blocked
+  update_status: false
+  publish_report: false
+codex:
+  summary_limit: 12000
+  probe_timeout_seconds: 10
+  executable: codex
+  model: null
+  reasoning_effort: null
+git:
+  auto_commit: false
+  auto_push: false
+  allow_branch_switch: false
+persistence:
+  database_path: executions.db
+logging:
+  format: console
+  level: INFO

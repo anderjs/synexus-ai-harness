@@ -1,0 +1,4 @@
+repository:
+  path: ../../synexus-app
+  expected_branch: feature/v2-no
+  allow_dirty_worktree: true

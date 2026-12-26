@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+.env
+.harness/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.local.yaml
+*oauth*.json

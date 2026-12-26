@@ -1,0 +1,4 @@
+# Relative paths start at this configuration file, not the current directory.
+repository:
+  path: ../../target
+  expected_branch: main
