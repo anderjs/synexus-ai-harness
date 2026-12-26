@@ -42,3 +42,22 @@ installation/login probe (10 seconds), not the execution deadline.
 `codex.summary_limit` bounds retained redacted output (12000 characters).
 The official endpoint, sandbox modes, permitted status targets, single writer
 and no-retry policy are intentional safety constraints, not user-tunable limits.
+
+## Browser preferences and repository selection
+
+The primary repository ID is local. Add optional aliases at the top level
+of the same local YAML and restart the API:
+
+```yaml
+repositories:
+  tools:
+    path: ../../my-tools
+    expected_branch: main
+```
+
+Database and credential directories must remain outside every target.
+Browser preferences for model, reasoning, timeout, reader limit and ClickUp
+filters/write switches are saved to SQLite. Saved fields override initial
+environment and YAML values; explicit CLI timeout/model flags win. Changes apply
+to new executions. Theme and sidebar preferences use local browser storage.
+Protect the database like a private project file.

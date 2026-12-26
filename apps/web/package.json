@@ -1,0 +1,46 @@
+{
+  "name": "web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "build": "vite build",
+    "lint": "eslint src tests && prettier --check src tests",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "vue": "^3.5",
+    "vue-router": "^4.5",
+    "pinia": "^3",
+    "@tanstack/vue-query": "^5",
+    "@tanstack/vue-table": "^8",
+    "@vueuse/core": "^14",
+    "zod": "^4",
+    "lucide-vue-next": "^0.562",
+    "reka-ui": "^2",
+    "@fontsource-variable/geist": "^5",
+    "@fontsource-variable/geist-mono": "^5",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "tailwind-merge": "^3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6",
+    "vite": "^8",
+    "typescript": "~5.9",
+    "vue-tsc": "^3",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4",
+    "@playwright/test": "^1.60",
+    "vitest": "^4",
+    "@vue/test-utils": "^2",
+    "jsdom": "^28",
+    "eslint": "^9",
+    "eslint-plugin-vue": "^10",
+    "typescript-eslint": "^8",
+    "prettier": "^3",
+    "@types/node": "^24"
+  }
+}

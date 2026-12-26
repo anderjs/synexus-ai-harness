@@ -1,106 +1,93 @@
 # SNX Harness AI
 
-Run an engineering task in a local Git checkout using ClickUp MCP and an authenticated
-Codex CLI. One command runs one task. There is no daemon, automatic retry, commit,
-push, deployment or task completion.
+Local engineering console, API and CLI for ClickUp MCP tasks and Codex CLI.
+Plan in a read-only sandbox, inspect changes, run an eligible task on a clean
+checkout and review the resulting journal. No worktrees, clones, automated
+commits, retries or deployments.
 
-```mermaid
-flowchart LR
-  CLI[Typer + Rich] --> W[Execution workflow]
-  W --> T[Task provider] --> M[ClickUp MCP / OAuth]
-  W --> L[POSIX repository lock]
-  W --> G[Git snapshots]
-  W --> A[Agent executor] --> C[Codex CLI]
-  W --> J[Execution journal] --> S[(SQLite)]
-```
+## Quick start
 
-## Getting started
-
-Use macOS or Linux, Python 3.13, uv, Git, an existing trusted checkout with a
-commit, a browser for OAuth and a current Codex CLI. Run from this project:
+Use macOS or Linux, Git, Python 3.13, uv, Node 24 and pnpm 12.11.2. Run these
+commands from the workspace root. No provider credentials are needed to see
+the disconnected dashboard.
 
 ```sh
-uv sync --dev
-uv run snx --help
-uv run snx init
+pnpm install --frozen-lockfile
+uv sync --project apps/api --dev
+uv run --project apps/api snx init
+pnpm dev
 ```
 
-Edit `.harness/config.yaml`. Set `repository.path` to an **absolute Git root**
-and `repository.expected_branch` to the exact active branch. The generated
-path is a placeholder. See [configuration](docs/configuration.md).
+Open [the console](http://127.0.0.1:5173). Use this exact loopback address, not
+localhost. Ctrl+C stops both processes. The initial local configuration points
+to a placeholder. Replace `repository.path` and `repository.expected_branch` in
+`.harness/config.yaml` before using plans or implementations. See the
+[example](config/harness.example.yaml) and [configuration reference](docs/configuration.md).
+Run CLI commands from the same directory as the server to share the journal.
 
-Authenticate Codex with `codex login` if needed. Store a random encryption key in
-your password manager and export it as `SNX_OAUTH_KEY` in each shell. For a first
-session, the following generates a fresh key without echoing it. **Do not regenerate
-it** on subsequent starts: losing it requires reauthorization.
+## Authenticate and run
+
+1. Install Codex CLI and use `codex login`. Check with `codex login status`.
+2. Generate a random secret once (e.g. `openssl rand -hex 32`), store it in
+   your password manager and export it as `SNX_OAUTH_KEY` **before** starting
+   the server or CLI. Do not put this key in frontend variables or Git.
+3. Use Settings → Connect ClickUp, or the CLI below. Choose the intended OAuth
+   workspace and confirm that the required MCP tools are available. The MCP
+   session in Codex is not shared. Only enable writes after checking permissions.
 
 ```sh
-export SNX_OAUTH_KEY="$(openssl rand -hex 32)"
-uv run snx auth clickup
-uv run snx doctor
-uv run snx tasks --status "Ready for AI" --limit 10 --json
+snx() { uv run --project apps/api snx "$@"; }
+snx --version
+snx --help
+snx auth clickup
+snx doctor
+snx tasks --status "Ready for AI" --limit 10 --json
+TASK_ID='replace-with-canonical-clickup-id'
+snx task "$TASK_ID"
+snx run "$TASK_ID" --dry-run
+snx plan "$TASK_ID"
+# Review the plan before allowing writes.
+snx run "$TASK_ID"
+snx status
+snx history --limit 20
+snx inspect EXECUTION_ID --json
+snx cancel EXECUTION_ID
 ```
 
-Select the intended workspace in the OAuth browser window. Use the canonical
-task ID, not a custom display ID. Review task text and the target before execution.
-The plan and implementation commands may consume Codex quota.
+Dry run reads the provider and Git but never launches Codex or changes task
+status. Both real modes may consume quota. Plans can inspect dirty checkouts
+when configured. Implementations refuse existing edits. No automatic restoration.
+The CLI uses the primary target; the console can select additional allowlisted
+targets. Results are observations, not proof of authorship or validation.
 
-```sh
-TASK_ID='replace-with-canonical-id'
-uv run snx task "$TASK_ID"
-uv run snx run "$TASK_ID" --dry-run
-uv run snx plan "$TASK_ID"
-uv run snx run "$TASK_ID"
-uv run snx history --limit 20
-uv run snx inspect 'replace-with-execution-uuid' --json
-```
+## Development commands
 
-## CLI
-
-| Command | Behavior |
+| From workspace root | Purpose |
 | --- | --- |
-| `--help`, `--version`, `init` | Local discovery and non-overwriting setup |
-| `auth clickup` | Interactive OAuth and capability discovery |
-| `doctor` | Local checks plus non-interactive Codex and MCP checks |
-| `tasks [--status TEXT] [--limit N]`, `task ID` | Authenticated reads |
-| `plan ID` | Read-only Codex analysis; no ClickUp writes |
-| `run ID --dry-run` | Read task, lock and inspect Git, preview context; no agent, journal or remote writes |
-| `run ID` | Eligible task, exclusive lock, workspace-write sandbox |
-| `status`, `history [--limit N]`, `inspect UUID` | Local active, recent and detailed reports |
+| `pnpm dev` | Start both local processes; initialize missing config |
+| `pnpm dev:web`, `pnpm dev:api` | Start Vite or the loopback API separately |
+| `pnpm build` | Production frontend assets; not a standalone API server |
+| `pnpm lint`, `pnpm typecheck` | ESLint, Prettier, Ruff and strict Vue/Python types |
+| `pnpm test` | Vitest and pytest |
+| `pnpm --filter web exec playwright install chromium --only-shell` | Install the E2E browser |
+| `pnpm test:e2e` | Playwright with test-only provider/API fixtures |
+| `pnpm check` | All checks and frontend build |
 
-Use `--json` on commands for automation. Diagnostic logs go to stderr. Plan/run
-accept `--model` and `--timeout` in seconds. Exit codes: 0 success, 1 operational
-failure or blocked execution, 2 configuration/usage, 130 interrupted.
+Stop the development server before running E2E: Vite protects its project with
+a process lock. [Backend commands](apps/api/README.md) · [Architecture](docs/architecture.md)
+· [API and security](docs/api.md) · [Lifecycle](docs/execution-lifecycle.md).
 
-## Safety and troubleshooting
+## Operational limits
 
-- Only use trusted checkouts, local binaries and repository configuration. No
-  sandbox guarantees that untrusted task instructions are harmless. Review diffs.
-- Dirty trees block implementation by default. **`--allow-dirty` grants explicit
-  permission to edit in that dirty checkout**, not per-file protection. If prior
-  edits change the report is blocked, but nothing is rolled back. Prefer clean trees.
-- A busy checkout, conflict or branch mismatch needs manual attention. Never delete
-  lock files to force entry. After a crash check for orphan processes first.
-- For OAuth errors verify key, workspace and permissions, then rerun authentication.
-  A schema error requires checking the current MCP tools. Search filters only the
-  first returned page and can return fewer than the requested number.
-- For missing Codex flags upgrade the CLI. This version requires JSONL events,
-  ephemeral sessions, ignore-user-config and sandbox selection. No API key fallback.
-- `SUCCEEDED` is agent success, **not validation**. On `SYNC_FAILED`, reconcile
-  ClickUp manually; do not rerun the implementation. Live provider interoperability
-  requires separate authenticated testing.
-
-See [architecture](docs/architecture.md) and [execution lifecycle](docs/execution-lifecycle.md).
-
-## Development
-
-```sh
-uv sync --dev
-uv run pytest
-uv run pytest --cov=harness
-uv run ruff check .
-uv run ruff format --check .
-uv run pyright
-```
-
-Tests use disposable repositories and provider doubles, not live quotas.
+- Only trust this machine, its local users, installed binaries and target repositories.
+  Never expose Vite or Uvicorn through a tunnel or external interface.
+- Search and available-task counts use the first ClickUp search page. The console
+  shows recent execution history; the API supports limit/offset. No token estimates.
+- Console events are public operation summaries, not raw commands or hidden reasoning.
+  Diff statistics omit source content and untracked file bodies. Review actual diffs locally.
+- Locks coordinate harness processes sharing a home directory, not arbitrary editors.
+  After a crash check orphan processes and the checkout. Cancellation is cooperative.
+- CLI success does not prove a feature works. Review code and validations manually.
+  On synchronization failure reconcile ClickUp directly instead of rerunning Codex.
+- Live ClickUp OAuth, provider payloads and real Codex quota execution require
+  an authenticated smoke test outside the automated suite.

@@ -16,3 +16,7 @@ wheels/
 htmlcov/
 *.local.yaml
 *oauth*.json
+
+node_modules/
+test-results/
+playwright-report/
